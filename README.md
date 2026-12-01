@@ -83,3 +83,39 @@ vr_cmd = VREF + w_cmd*B/2
 todo
 - measure wheel separation (config says 0.24m but a comment says 125mm) + wheel radius + mass
 - drive it on the floor
+
+### 12/01
+
+goals:
+- get beigi's sim running on my end
+- check his sim numbers vs what the car actually has
+- lay out the figure 8 zone
+
+**beigi's sim** -- he sent his setup docs (his model + track + test tables, not in the repo).
+rebuilt his model in `sim/rover_open_loop.py`, voltage per side in, no controller.
+reran his open loop tests (free wheels, straight, spin, circles, lap replay), all within ~1% of his:
+```
+alpha 0.5    [3.1, 4.0, 4.3, 22.5] 30.0 30.1   out of corridor: none    beigi (3.1, 4.1, 4.3, 22.3, 29.8, 29.6)
+```
+(replay error in mm at 1/2/4/8 s, end, max offset) -- only matches w/ the rough strip on
+
+<img src="sim/out/replay_a050.png" width="60%">
+
+**car vs sim** -- went through his measurements table, car is ground truth. from the old code/config:
+- wheel radius, track, wheelbase match
+- car runs at 30 hz not 100 (beigi says prob fine)
+- motors wont move under ~38% duty, and duty 0 prob coasts (L298N) instead of braking
+- battery prob isnt 12 V (old code read a 4 cell pack), need to check
+- gyro range +-250 deg/s would saturate on fast spins
+
+measured by hand:
+- overall 0.26 m wide w/ wheels, 0.202 m long, housing 0.155 m wide
+- 0.24 m tire center to center (matches config)
+- wheel radius ~3.0 cm eyeballed (config says 3.25, roll test to check)
+
+**track** -- laid out the figure 8 zone (2.8 x 1.6 m min), asked jay to move his track over
+
+todo
+- weigh it, battery label + voltage, motor + driver model #s
+- roll test for wheel radius
+- direct duty cmd script so the motor tests can happen

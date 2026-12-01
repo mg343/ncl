@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 scripts/
 backup/
+sim/mini-rover_sim_config/
