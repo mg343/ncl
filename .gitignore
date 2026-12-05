@@ -5,3 +5,4 @@ __pycache__/
 scripts/
 backup/
 sim/mini-rover_sim_config/
+car/mihir_ncl/movement/logs/
