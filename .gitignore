@@ -6,3 +6,6 @@ scripts/
 backup/
 sim/mini-rover_sim_config/
 car/mihir_ncl/movement/logs/
+graphics/out/
+graphics/for_designer/
+graphics/for_designer.zip

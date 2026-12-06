@@ -119,3 +119,26 @@ todo
 - weigh it, battery label + voltage, motor + driver model #s
 - roll test for wheel radius
 - direct duty cmd script so the motor tests can happen
+
+### 12/05
+
+goals:
+- car code for moving + following the tape (`car/mihir_ncl/movement/`)
+- tape out the middle of the figure 8 + test the scripts on the car
+- poster figures
+
+**movement scripts** -- in order: drive forward, teleop from the laptop, camera stream w/ the tape detection drawn on, drive + stream, then follow the tape (pure pursuit on the tape it sees, remembers tape thats gone under the car w/ odom). all on top of the old ros stack (same cmd_vel topic as the old teleop, its 0.5 s timeout = watchdog). speeds kept over ~0.4 m/s per wheel bc the motor code bumps anything under 38% duty up to 38%. follow logs every frame + `plot_run.py` splits it into laps
+
+**track** -- taped the middle X of the 8 as two straight 49.5 in lines (35.5 deg off the long axis), longest straight pieces that stay within 1/2 in of the real curve. curves later as more straight pieces
+
+**on the car**
+- pi didnt power up at first -- battery box light on, pi dead. after messing w/ the battery side it came back. something off w/ how the battery powers the pi vs everything else, need to look into it
+- camera + tape stream work on the car (~20 fps, 36 ms per frame on the pi)
+- motors blocked: they need the pigpio daemon started w/ sudo after every boot, my user doesnt have sudo or gpio access. asked beigi for access
+
+**poster figures** -- `graphics/`, one script per figure, `./graphics/make_all.sh`. new lap sim (`graphics/lap_sim.py`, illustrative, car model not matched yet): pure pursuit alone = 15.1 mm rms every lap, same every lap. + ilc on the turn rate per cm of track: 15.2 -> 3.5 mm by ~lap 15. new disturbance at lap 21 (one side 10% weaker): feedback goes to 30 mm and stays, ilc spikes to 24 mm and relearns to 3.6 mm in ~5 laps
+
+todo
+- motor tests once i have access (forward, teleop, drive stream, follow tape), then pipeline frames + video for the poster
+- measurements: weigh it, battery, roll test, wheelbase
+- battery power issue

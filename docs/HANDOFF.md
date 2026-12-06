@@ -41,6 +41,7 @@ numbers from old config, need to measure:
 - pi 4 lights: solid red = power ok, green flashing = sd card activity
 - pi 5 light (just one): green = running, solid red = powered but off/standby
 - TBD: photos, how the pi 4 gets power
+- 12/05 battery issue: battery box light came on but the pi 4 had no lights (not on the network). after messing w/ the battery side it powered up and everything came back (camera on usb, stream ok). not sure yet whats wrong w/ the battery / how its splitting power between the pi and everything else, needs looking into
 
 pins (BCM), from `LearningAdaptive/src/rover_hardware/description/ros2_control.xacro`, havent checked on the car:
 
