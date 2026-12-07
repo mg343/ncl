@@ -142,3 +142,30 @@ todo
 - motor tests once i have access (forward, teleop, drive stream, follow tape), then pipeline frames + video for the poster
 - measurements: weigh it, battery, roll test, wheelbase
 - battery power issue
+
+### 12/07
+
+goals:
+- finish the measurements that dont need the motors
+- get motor access + check the whole drive chain on the car
+- motor measurements w/ the car up on a box
+
+**measurements** -- mass 2.210 kg ready to run, wheel radius 32.5 mm, center of mass at the center of the wheels. battery is a waveshare UPS HAT (E) (from the old battery code), 4S li-ion, 16.8 V full. 2 of the same pack, one for the pi, one for the motors
+
+**battery** -- the pi's pack wont power the pi anymore, prob drained (left on, protection cut out). charging it, pi on a usb-c wall charger for now. if it doesnt come back the cells might be dead
+
+**access** -- beigi added my user to sudo / gpio / dialout / i2c. pigpiod starts on boot now (systemd, `-l` = local only), nothing in my scripts needs sudo. imu is on i2c bus 3 not 1 (software i2c on gpio 14/15)
+
+**car checks** -- `check_access.sh` (groups, devices, pigpiod, imu) then `check_hw.py` (motor pins off, turn wheels by hand -> encoders, imu who_am_i, `spin` = 1 s per side wheels up). all 4 encoders count, imu at 0x68, all 4 motors spin. `forward.py` through the ros stack works (wheels up)
+
+**motor tests** (`motor_tests.py`, car on the box, direct duty, no ros)
+- min duty free wheel: starts turning at 33-36%, keeps turning down to 18%
+- free wheel speed (avg of 4): 40% 13, 60% 19, 80% 22, 100% 27 rad/s (~0.87 m/s at the wheel). flattens out above 60%, prob the L298N drop
+- spin down from 100%: coasts, stops in 1.1-1.35 s. dw/dt = -w/tau - a fit: tau 1.1-1.9 s, a ~13.5 rad/s^2, so dry friction is about as big as viscous
+- encoder speed noise 0.0072 m/s rms at 40% (30 Hz windows)
+- gyro at rest: noise 0.10 deg/s rms, z drift 0.000 deg/s over ~3 min
+
+todo
+- teleop, drive stream, follow tape (wheels up first, then floor)
+- floor runs -> rolling resistance + min duty on the floor
+- pi battery pack
