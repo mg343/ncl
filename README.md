@@ -169,3 +169,28 @@ todo
 - teleop, drive stream, follow tape (wheels up first, then floor)
 - floor runs -> rolling resistance + min duty on the floor
 - pi battery pack
+
+### 12/09
+
+goals:
+- finish the measurements table + send it to beigi
+- tape the rest of the 8
+- rough strip + rolling resistance test
+- overhead cam tracker
+
+**measurements** -- table done, every row has a value or a note, sent to beigi. new: back emf ~0.50 V s/rad from the free wheel test (26.9 rad/s at 100% w/ ~13.5 V at the motor), stall torque / current from that
+
+**track** -- taped the loops as straight pieces between dots, 8 per loop, every piece within 1/2 in of the real curve (same rule as the X). checked tip to tip + width w/ a tape measure. crossing angle comes out 71 deg on tape bc the X is straight pieces
+
+**rough strip** -- 2 strips of a lab mat (3 x 11 in) on one arm of the X, one under each wheel path, black tape left showing for the camera
+
+**coast down** (`coast_test.py`, car on the floor, 70% until 0.35 m/s then cut + coast, ~7 in total)
+- tile: c_rr 0.055 / 0.052 -> 0.054
+- mat (whole car on it): 0.066 / 0.065 -> 1.22x the tile. beigi ok w/ this mat
+- first try at 45% didnt get up to speed in the 0.5 s, on the floor it speeds up way slower than wheels up
+
+**overhead cam** -- `tracking/track_video.py`: video -> car path, cross track error vs the 8, per lap rms + lap time. aruco on the roof + 4 on the floor. on a made up test video: position 0.7 mm rms, heading 0.7 deg rms. plan is an iphone 16 at 4K60
+
+todo
+- pictures + following the 8 (teleop -> drive stream -> follow tape)
+- overhead cam rig + first real video
