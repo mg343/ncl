@@ -1,12 +1,13 @@
 # coast down test for rolling resistance (M15 tile, M16 rough strip / mat). CAR ON THE FLOOR, ~1 ft clear in front
-# drive straight at DUTY until MAX_D or T_RUN, cut the motors (L298N coasts), log the encoders until it stops
-# short on purpose so it fits on a 1 ft piece of mat: ~0.13 m driving + ~6 cm coasting on the mat (~20 cm on tile), front wheels end ~29 cm in
+# drive straight at DUTY until V_CUT (or MAX_D / T_RUN), cut the motors (L298N coasts), log the encoders until it stops
+# short on purpose so it fits in 1 ft: ~8 cm driving + ~12 cm coasting on tile, less on the mat
+# (12/09 first try: 45% for 0.5 s only got to 0.23 m/s, on the floor it speeds up way slower than wheels up)
 # decel while coasting / g = c_rr (everything that slows it: tires + gears). run it on tile and on the mat -> ratio
 # direct duty through pigpiod, no ros (robot_launch.py cant be running). no sudo
 # how to run (on the pi):
 #   python3 ~/mihir_ncl/movement/coast_test.py tile     # car on plain tile
 #   python3 ~/mihir_ncl/movement/coast_test.py mat      # whole car on the mat, back wheels at the back edge, ~1 ft of mat ahead
-# do each 3+ times. results get added to logs/coast_tests.csv, prints the mean c_rr per surface + mat/tile
+# do each 2-3 times. results get added to logs/coast_tests_v2.csv, prints the mean c_rr per surface + mat/tile
 # ctrl+c / ssh drop -> motors off
 
 import sys, os, time, signal
@@ -19,15 +20,16 @@ ENC = [('lf', 17, 4), ('lb', 22, 27), ('rf', 23, 24), ('rb', 25, 8)]
 CPR = 1920        # edges per wheel turn
 R = 0.0325        # wheel radius [m]
 F_PWM = 1700      # [Hz]
-DUTY = 0.45       # ~0.35 m/s on the floor. same on both surfaces so they compare
-T_RUN = 0.5       # [s] max driving before the cut
-MAX_D = 0.13      # [m] cut early once its gone this far. mat is ~1 ft and the front wheels start 10 cm in
+DUTY = 0.70       # same on both surfaces so they compare
+V_CUT = 0.35      # [m/s] cut once its going this fast
+T_RUN = 1.0       # [s] max driving before the cut
+MAX_D = 0.15      # [m] cut early once its gone this far no matter what (1 ft of room)
 T_COAST = 2.5     # [s] max coast logging
 DT = 0.01
 G = 9.81
 SURF = sys.argv[1] if len(sys.argv) > 1 else 'tile'
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, 'logs', 'coast_tests.csv')
+OUT = os.path.join(HERE, 'logs', 'coast_tests_v2.csv')   # v2 = 70% / cut at 0.35 m/s (v1 was 45%, didnt get up to speed)
 
 pi = None
 n = {k: 0 for k, a, b in ENC}
@@ -48,12 +50,19 @@ def drive(d):
         pi.hardware_PWM(e, F_PWM if d > 0 else 0, int(d*1e6))
 
 
-def log_for(T, dmax=1e9):
+def log_for(T, dmax=1e9, vcut=1e9):
     rows = []
     t0 = time.time()
     c0 = np.mean([n[k] for k, a, b in ENC])
-    while time.time() - t0 < T and (np.mean([n[k] for k, a, b in ENC]) - c0) / CPR * 2*np.pi*R < dmax:
+    while time.time() - t0 < T:
         rows.append([time.time()] + [n[k] for k, a, b in ENC])
+        d = (np.mean(rows[-1][1:]) - c0) / CPR * 2*np.pi*R
+        if d > dmax:
+            break
+        if len(rows) > 3:   # speed over the last 30 ms
+            v = (np.mean(rows[-1][1:]) - np.mean(rows[-4][1:])) / CPR * 2*np.pi*R / (rows[-1][0] - rows[-4][0])
+            if v > vcut:
+                break
         time.sleep(DT)
     return np.array(rows)
 
@@ -74,7 +83,7 @@ try:
     if input('surface "%s", car on the floor, ~1 ft clear ahead? type y: ' % SURF).strip() != 'y':
         sys.exit('skipped')
     drive(DUTY)
-    run = log_for(T_RUN, MAX_D)
+    run = log_for(T_RUN, MAX_D, V_CUT)
     drive(0)                       # coast
     co = log_for(T_COAST)
     drive(0)

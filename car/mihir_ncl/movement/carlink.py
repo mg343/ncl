@@ -75,6 +75,10 @@ def start():
     node = rclpy.create_node('mihir_movement')
 
     def img_cb(m):
+        # camera sometimes comes up at 60 fps (12/10 after a reboot). decoding all of them starves everything else
+        # (follower got ~4 frames/s), so only take one every ~30 ms
+        if time.time() - S['t_img'] < 0.028:
+            return
         S['img'] = cv2.imdecode(np.frombuffer(bytes(m.data), np.uint8), cv2.IMREAD_COLOR)
         S['t_img'] = time.time()
 

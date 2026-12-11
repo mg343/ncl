@@ -14,10 +14,12 @@ MIN_AREA = 120     # px, smaller blobs = specks / dirt
 TAPE_W = 0.019     # [m] electrical tape (3/4 in)
 THICK = 2.5        # blobs thicker than this x the tape (at that distance) arent tape (shadows, chair legs, bags)
 
-# camera (old urdf: 0.074 m ahead of center, 0.1665 m up, level). MEASURE these on the car
+# camera. CAM_X from the old urdf. 12/10: tilted down on cardboard, level only saw the floor from 0.6 m out
+# tilt + height from a frame at the X center: tape width shrinks to 0 at the horizon -> 23 deg w/ the factory fx,
+# and 3/4 in tape comes out 19.5 mm wide at 23 deg. lens ~8 in up
 CAM_X = 0.074      # [m] forward of the car center
-CAM_H = 0.1665     # [m] lens height above the floor
-CAM_PITCH = np.radians(35)   # [rad] down tilt. level (0) cant see the tape at the tips of the 8, tilt the camera ~30-40 deg down + MEASURE
+CAM_H = 0.20       # [m] lens height above the floor
+CAM_PITCH = np.radians(23)   # [rad] down tilt. sees the floor from ~0.29 m ahead of the car center
 HFOV = np.radians(69)   # OAK-D Lite color, only used if /color/camera_info never shows up
 
 # top down grid the mask gets warped onto
@@ -51,6 +53,9 @@ def tape_mask(img, cam):
     g = cv2.GaussianBlur(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (5, 5), 0)
     local = cv2.blur(g, (81, 81))   # rough floor brightness around each px
     m = ((g < DARK) & (g.astype(int) < local.astype(int) - CONTRAST)).astype(np.uint8)*255
+    # nothing past the top down grid matters. cut it off so far tape cant join up w/ chair legs into one thick blob
+    v_far = floor_to_img(GX1 + 0.2, 0.0, cam)[1]
+    m[:max(0, int(v_far))] = 0
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))   # glue tape pieces w/ small gaps
     n, lab, st, _ = cv2.connectedComponentsWithStats(m)
     dist = cv2.distanceTransform(m, cv2.DIST_L2, 3)

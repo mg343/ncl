@@ -24,7 +24,7 @@ Status: scaffold. To be filled during the hardware audit (see `hardware/audit.md
 | Raspberry Pi 5 | TBD | TBD | not using (see below) |
 | Depth camera | OAK-D Lite (from code) | usb | works, 30 fps (11/24) |
 | Time-of-flight sensor | TBD | TBD | TBD |
-| IMU (unconfirmed) | MPU6050 (from code) | i2c | in the code, not checked on car |
+| IMU | MPU6050 | i2c bus 3 (sw i2c, gpio 14/15) | worked 12/07, not answering 12/10 (see known issues) |
 | Steering servo | none | - | car is diff drive, no servo |
 | Drive motor / ESC | 4x DC w/ encoders + h-bridge, models TBD | gpio (pins below), same side motors wired together | wheels spin (11/24, car up on a box) |
 | Battery | some ups board, TBD (old `battery/ups.py`) | TBD | TBD |
@@ -70,6 +70,9 @@ careful: `DiffDrivePi.cpp` has a different default pin map (encoders swapped L/R
   ```
   ssh columbiacontrols@192.168.1.11
   ```
+- network (checked 12/10): `192.168.1.11` is the **wifi** (`wlan0` on `ControlSystems_5GHz`, autoconnects on boot), so the laptop has to be on `ControlSystems_5GHz` too, not campus wifi. hostname `rpi4`
+  - `eth0` = "Crossover Connection" `192.168.2.2`, only for a direct cable to a laptop. not needed, can be unplugged for runs
+  - so the only cable left on the car is the usb-c power for the pi (battery issue)
 - old code: `~/Projects/Beigi_ControlsResearch`, `~/LearningAdaptive` (both have build/ install/ so they got built on here)
 - motors go through `pigpio`, need the `pigpiod` daemon running
 - control loop 30 Hz, diff_drive_controller, PID per wheel (kp 4.5, ki ~0.95, kd 0.1)
@@ -175,3 +178,4 @@ TBD.
 - pi battery pack wont power the pi (12/07, see wiring and power). pi on a wall charger for now
 - pigpiod only on ipv6 localhost, needs `PIGPIO_ADDR=::1` (see pi 4 setup)
 - motor model # unknown, its under a 3d printed cap
+- imu stopped answering 12/10 (nothing at 0x68 on i2c bus 3, was fine 12/07 + 12/09). probably a loose wire on gpio 14/15. not needed to follow the tape (camera + wheel odom), but the ekf / odom yaw needs it -> fix before anything that relies on odom (mapping, odom plots, the controllers)
