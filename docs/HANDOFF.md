@@ -178,4 +178,5 @@ TBD.
 - pi battery pack wont power the pi (12/07, see wiring and power). pi on a wall charger for now
 - pigpiod only on ipv6 localhost, needs `PIGPIO_ADDR=::1` (see pi 4 setup)
 - motor model # unknown, its under a 3d printed cap
+- old stack settings changed 12/10 (backups next to them as `.bak_1210` / `.bak_1211`, in both `install/` and `src/` of `~/LearningAdaptive/.../rover_hardware`): `min_velocity` 0.38 -> 0.15 in `description/ros2_control.xacro` (tight turns), `angular.z.max_acceleration` / `min_acceleration` +-2.5 -> +-10 in `config/rover_control.yaml` (turns were ~0.6 s late)
 - imu stopped answering 12/10 (nothing at 0x68 on i2c bus 3, was fine 12/07 + 12/09). probably a loose wire on gpio 14/15. not needed to follow the tape (camera + wheel odom), but the ekf / odom yaw needs it -> fix before anything that relies on odom (mapping, odom plots, the controllers)

@@ -194,3 +194,35 @@ goals:
 todo
 - pictures + following the 8 (teleop -> drive stream -> follow tape)
 - overhead cam rig + first real video
+
+### 12/10
+
+goals:
+- follow the 8 on the car + get a video
+- poster graphics + poster (prints 12/11 am)
+
+**setup** -- pi runs on the wifi now (`ControlSystems_5GHz`, autoconnects), ethernet not needed. only cable left is the usb-c power bc of the battery issue. camera on a cardboard mount, tilted ~23 deg down (got it from the tape width in a frame), lens ~0.20 m up, sees the floor from ~0.29 m ahead (level it only saw from 0.60 m)
+
+**imu** -- stopped answering (nothing at 0x68), prob a loose wire. its driver then eats a whole cpu core so the camera dropped to 2-3 fps. ran the car stack w/o sensors for now (robot_control + camera only)
+
+**camera follower** (`follow_tape.py`) -- keeps a map of the 8 and fits the tape it sees onto it so it ignores the other track + chair legs. best run got ~140 deg into the first loop on the tape. after a reboot the camera came up at 60 fps and the follower only got 4-8 fps -> not usable yet
+
+**turn calibration** (`calib_turn.py`, one circle by wheel odom, r ~0.27 m)
+- left: odom 361 deg, real ~320
+- right: odom 362 deg, real ~320-325
+- -> the car turns ~0.89 of what the wheels say (skid steer, tires scrub). same both ways
+
+**old stack settings** (backups kept as `.bak_1210` / `.bak_1211`)
+- `min_velocity` 0.38 -> 0.15 in `ros2_control.xacro`. below 0.38 the wheel speed got bumped up, so tight turns were impossible (min radius ~0.5 m)
+- `angular.z.max_acceleration` 2.5 -> 10 in `rover_control.yaml`. at 2.5 the car started every turn ~0.6 s late + kept turning after. now ~0.35 s
+
+**figure 8** (`follow_figure8.py`) -- pure pursuit on a stored map of the 8 + wheel odom, no camera. 0.89 turn correction, slows down in the tips. 2 full laps in 30 s, video taken
+- est. cross track error (from its own odom, not the overhead cam): 44 mm rms, 95 mm max, same every lap
+- this is open loop on the tape: nothing corrects drift, it only works bc the odom holds up for a couple laps
+
+**stop** -- `stop.sh` turns the motor pins off + kills the drive scripts. worked on the box, but didnt reliably stop `follow_figure8.py` on the floor. fix + retest on the box
+
+todo
+- camera follower at full fps (drop frames / lower camera fps)
+- fix stop.sh, fix the imu wire
+- overhead cam video of the 8 -> real per lap error
